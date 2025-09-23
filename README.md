@@ -42,7 +42,7 @@ This command will create a Kubernetes secret containing your Keycloak credential
 1. **Update Helm Chart Dependencies:** Fetch and update Helm chart dependencies listed in `Chart.yaml`.
 
    ```bash
-   make update-dependency
+   make update
    ```
 
 2. **Generate Configuration:** This step creates a `config.yaml` file by embedding the contents of `spawner.py` into the `values.yaml` file.
