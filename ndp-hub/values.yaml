@@ -13,7 +13,8 @@ jupyterhub:
         authorize_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/auth
         token_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/token
         userdata_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/userinfo
-        # logout_redirect_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/logout?redirect_uri=http://a4833e78600424b888132ece5a38d586-244848997.us-west-2.elb.amazonaws.com
+        # logout_redirect_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/logout?redirect_uri=https://ndp-dev-202.chpc.utah.edu
+        logout_redirect_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/logout?post_logout_redirect_uri=https://ndp-dev-202.chpc.utah.edu&client_id=ndp_endpoint_jhub # change me
         username_claim: preferred_username
         userdata_params:
           state: state
