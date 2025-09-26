@@ -9,17 +9,17 @@ jupyterhub:
     existingSecret: jupyterhub-secret # Passing keycloak client_id and client_secret into hub server
     config:
       GenericOAuthenticator:
-        oauth_callback_url: https://ndp-dev-202.chpc.utah.edu/hub/oauth_callback # change me
+        oauth_callback_url: https://ndp-dev-202.chpc.utah.edu/jupyter/hub/oauth_callback # change me
         authorize_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/auth
         token_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/token
         userdata_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/userinfo
         # logout_redirect_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/logout?redirect_uri=https://ndp-dev-202.chpc.utah.edu
-        logout_redirect_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/logout?post_logout_redirect_uri=https://ndp-dev-202.chpc.utah.edu&client_id=ndp_endpoint_jhub # change me
+        logout_redirect_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/logout?post_logout_redirect_uri=https://ndp-dev-202.chpc.utah.edu/jupyter&client_id=ndp_endpoint_jhub # change me
         username_claim: preferred_username
         userdata_params:
           state: state
         allow_all: False
-        allowed_groups: ["earthscope_user"]
+        allowed_groups: ["earthscope_user"] # change me
         auto_login: True
         enable_auth_state: True
         admin_users: ["yutian.qin@utah.edu", "saleem.alharir@utah.edu"]
@@ -27,6 +27,7 @@ jupyterhub:
           - openid
       JupyterHub:
         authenticator_class: generic-oauth
+    baseUrl: /jupyter
     service:
       type: ClusterIP
       annotations: {}
@@ -123,16 +124,22 @@ jupyterhub:
     continuous:
       enabled: false
 
-  # ingress:
-  #   enabled: true
-  #   ingressClassName: nginx # change me
-  #   hosts: []
-  #   tls: []
   ingress:
     enabled: true
     ingressClassName: public # change me
     hosts:
       - ndp-dev-202.chpc.utah.edu
+    # default path: host/{jupyterhub.hub.baseUrl}/{pathSuffix}
+    pathSuffix: ""
+    # additional path to route to hub:
+    extraPaths:
+      - path: /jupyter
+        pathType: Prefix
+        backend:
+          service:
+            name: proxy-public
+            port:
+              name: http
     tls: []
 
   cull:

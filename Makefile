@@ -51,7 +51,7 @@ clean:
 	cd ndp-hub && rm -f $(VALUES_FILE)
 
 # Deploy the Helm chart
-deploy:
+deploy: clean generate
 	@echo "Deploying $(HELM_RELEASE) to $(NAMESPACE)..."
 	helm upgrade --cleanup-on-fail \
 		--install $(HELM_RELEASE) ./ndp-hub \
