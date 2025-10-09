@@ -21,21 +21,23 @@ There is a Makefile provided to simplify the deployment and management of Jupyte
 
 ### Deployment Prerequisites
 
-Ensure that `./ndp-hub/jupyterhub_secret.yaml` contains the correct Keycloak client credentials by setting the `client_id` and `client_secret` fields with values provided by your NDP administrators.
+Create a local secret file from the template (kept out of git):
+
+```bash
+cp ./ndp-hub/jupyterhub_secret.yaml.template ./ndp-hub/jupyterhub_secret.yaml
+```
+
+Then open `./ndp-hub/jupyterhub_secret.yaml` and fill in the `client_id` and `client_secret` values provided by your NDP administrators.
 
 #### Creating the JupyterHub Secret
 
-1. **Edit Credentials:**  
-   Open [`./ndp-hub/jupyterhub_secret.yaml`](./ndp-hub/jupyterhub_secret.yaml) and fill in the `client_id` and `client_secret` fields with the appropriate values.
+Once the file is ready, apply the secret to your cluster:
 
-2. **Create the Kubernetes Secret:**  
-   Apply the secret to your cluster by running:
+```bash
+make create-jhub-secret
+```
 
-   ```bash
-   make create-jhub-secret
-   ```
-
-This command will create a Kubernetes secret containing your Keycloak credentials, which JupyterHub will use for authentication.
+This command will create a Kubernetes secret containing your Keycloak client credentials, which JupyterHub will use for authentication.
 
 ### Deployment Process
 
