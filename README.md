@@ -4,7 +4,7 @@
 
 Ensure you have `kubectl` and `helm` installed and configured to interact with your Kubernetes cluster.
 
-Nginx ingress controller is installed on your cluster; if not, you can follow [installation guide](../nginx-ingress-controller/README.md).
+Nginx ingress controller is installed on your cluster; if not, you can follow [installation guide](https://github.com/sci-ndp/scidx-k8s-dev/tree/main/nginx-ingress-controller).
 
 ## Additional Resources
 
