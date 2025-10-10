@@ -55,7 +55,7 @@ os.environ['JUPYTERHUB_CRYPT_KEY'] = token_hex(32)
 original_profile_list = [
     {
         'display_name': "NDP Endpoint Data Streaming & Data Staging Examples",
-        'default': True,
+        'default': False,
         'slug': "11",
         'kubespawner_override': {
             'image': 'yutianqin/rai-utah-hackathon:latest',
@@ -63,7 +63,7 @@ original_profile_list = [
     },
     {
         'display_name': "Minimal NDP Starter Jupyter Lab",
-        'default': False,
+        'default': True,
         'slug': "1",
     },
     {
@@ -250,7 +250,7 @@ class MySpawner(KubeSpawner):
         # print(f'1. self._profile_list: {self._profile_list}')
         pvc_users = {}
 
-        if not self.profile_list or not hasattr(self, '_profile_list'):
+        if not self.profile_list: # or not hasattr(self, '_profile_list'):
             return formdata
 
         # profile selection
