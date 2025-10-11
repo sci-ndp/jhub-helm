@@ -19,7 +19,17 @@ For more information on `kubectl` and `helm`, refer to the following resources:
 
 There is a Makefile provided to simplify the deployment and management of JupyterHub on your Kubernetes cluster using Helm.
 
-### Deployment Prerequisites
+### Configure Make Defaults
+
+Provide your standard release settings once so every Make target picks them up automatically:
+
+```bash
+cp config.example.mk config.mk
+```
+
+Then open `./config.mk` and set values for `HELM_RELEASE`, `KUBE_CONTEXT` to match your kube environment. The Makefile automatically includes this file (if present) on every run. When no override is supplied, `KUBE_CONTEXT` falls back to your current `kubectl` context.
+
+### Setting Up Keycloak Client Credentials
 
 Create a local secret file from the template (kept out of git):
 
@@ -27,7 +37,7 @@ Create a local secret file from the template (kept out of git):
 cp ./ndp-hub/jupyterhub_secret.yaml.template ./ndp-hub/jupyterhub_secret.yaml
 ```
 
-Then open `./ndp-hub/jupyterhub_secret.yaml` and fill in the `client_id` and `client_secret` values provided by your NDP administrators.
+Then open `./ndp-hub/jupyterhub_secret.yaml` and fill in the `client_id` and `client_secret` values provided by your NDP administrators: support@nationaldataplatform.org
 
 #### Creating the JupyterHub Secret
 
@@ -90,12 +100,12 @@ This command will create a Kubernetes secret containing your Keycloak client cre
 
 ### Notes
 
-- You may need to adjust variables in the Makefile (such as `NAMESPACE` or `VALUES_FILE`) to match your setup.
+- Store your default `HELM_RELEASE`, `KUBE_CONTEXT` in `config.mk` (copied from `config.example.mk`) instead of editing the Makefile directly; command-line overrides still work for one-off changes.
 - For troubleshooting, check the output of each command and consult your Kubernetes cluster logs as needed.
 
 ## JupyterHub Secret Explaination
 
-By executing `make create-jupyterhub-secret`, you basically run:
+By executing `make create-jhub-secret`, you basically run:
 
 ```sh
 kubectl create secret generic jupyterhub-secret \

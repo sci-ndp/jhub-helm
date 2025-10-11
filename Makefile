@@ -11,11 +11,18 @@
 # Each target automates a specific part of the deployment workflow.
 
 
+# Configuration
+CONFIG_FILE ?= config.mk
+-include $(CONFIG_FILE)
+
 # Variables
-HELM_RELEASE := ndp-jhub # Name of the Helm release
-KUBE_CONTEXT := microk8s-202 # Kubernetes cluster context
+DEFAULT_KUBE_CONTEXT := $(shell kubectl config current-context 2>/dev/null)
+KUBE_CONTEXT ?= $(if $(DEFAULT_KUBE_CONTEXT),$(DEFAULT_KUBE_CONTEXT),microk8s)
+KUBECTL := kubectl $(if $(KUBE_CONTEXT),--context $(KUBE_CONTEXT))
+HELM_RELEASE ?= ndp-jhub # Name of the Helm release
 NAMESPACE := ndp-jhub
 VALUES_FILE := config.yaml
+
 
 .PHONY: update create-ns create-jhub-secret delete-jhub-secret generate clean deploy uninstall status get-ingress
 
@@ -26,19 +33,19 @@ update:
 # Create namespace if it does not exist
 create-ns:
 	@echo "Creating namespace $(NAMESPACE) if it does not exist..."
-	kubectl get namespace $(NAMESPACE) >/dev/null 2>&1 || kubectl create namespace $(NAMESPACE)
+	$(KUBECTL) get namespace $(NAMESPACE) >/dev/null 2>&1 || $(KUBECTL) create namespace $(NAMESPACE)
 
 # Create a kubernetes secret for keycloak client_id and client_secret
 create-jhub-secret: create-ns
 	@echo "Creating JupyterHub secret in namespace $(NAMESPACE)..."
-	kubectl create secret generic jupyterhub-secret \
+	$(KUBECTL) create secret generic jupyterhub-secret \
 		--from-file=values.yaml=ndp-hub/jupyterhub_secret.yaml \
 		--namespace $(NAMESPACE)
 
 # Delete the kubernetes secret for keycloak client_id and client_secret
 delete-jhub-secret:
 	@echo "Deleting JupyterHub secret in namespace $(NAMESPACE)..."
-	kubectl delete secret jupyterhub-secret --namespace $(NAMESPACE) || true
+	$(KUBECTL) delete secret jupyterhub-secret --namespace $(NAMESPACE) || true
 
 # Generate the config.yaml file by embedding spawner.py into values.yaml
 generate:
@@ -55,6 +62,7 @@ deploy: clean generate
 	@echo "Deploying $(HELM_RELEASE) to $(NAMESPACE)..."
 	helm upgrade --cleanup-on-fail \
 		--install $(HELM_RELEASE) ./ndp-hub \
+		--kube-context $(KUBE_CONTEXT) \
 		--namespace $(NAMESPACE) \
 		--create-namespace \
 		--values ndp-hub/$(VALUES_FILE)
@@ -76,4 +84,4 @@ status:
 # Get the Ingress IP for accessing JupyterHub
 get-ingress:
 	@echo "Fetching Ingress details for $(HELM_RELEASE) ..."
-	@kubectl get ingress -n $(NAMESPACE) -o wide
+	@$(KUBECTL) get ingress -n $(NAMESPACE) -o wide
