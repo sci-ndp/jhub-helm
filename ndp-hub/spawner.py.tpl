@@ -31,24 +31,24 @@ def use_k8s_secret(namespace, secret_name):
 
     return client_id_splitted, client_secret_splitted
 
-NAMESPACE = 'ndp-jhub'  # change me
-CLIENT_ID, CLIENT_SECRET = use_k8s_secret(namespace=NAMESPACE, secret_name='jupyterhub-secret')
-KEYCLOAK_URL = 'https://idp.nationaldataplatform.org'
-NDP_EXT_VERSION = '0.0.22+aa2458c'
+NAMESPACE = '${NAMESPACE}'
+CLIENT_ID, CLIENT_SECRET = use_k8s_secret(namespace=NAMESPACE, secret_name='${HUB_EXISTING_SECRET}')
+KEYCLOAK_URL = '${KEYCLOAK_BASE_URL}'
+NDP_EXT_VERSION = '${NDP_EXT_VERSION}'
 
-USER_PERSISTENT_STORAGE_FOLDER = "_User-Persistent-Storage"
+USER_PERSISTENT_STORAGE_FOLDER = "${USER_PERSISTENT_STORAGE_FOLDER}"
 
-aws_access_key_id = 'admin'
-aws_secret_access_key = 'sample_key'
-mlflow_s3_endpoint_url = 'http://minio:9000'
-mlflow_tracking_uri = 'https://nationaldataplatform.org/mlflow'
+aws_access_key_id = '${AWS_ACCESS_KEY_ID}'
+aws_secret_access_key = '${AWS_SECRET_ACCESS_KEY}'
+mlflow_s3_endpoint_url = '${MLFLOW_S3_ENDPOINT_URL}'
+mlflow_tracking_uri = '${MLFLOW_TRACKING_URI}'
 # mlflow_admin_username = 'admin'
 # mlflow_admin_password = 'password'
-mlflow_default_user_password = 'password'
-aws_bucket_name = 'mlflow'
-CKAN_API_URL = "https://nationaldataplatform.org/catalog/api/3/action/"
-WORKSPACE_API_URL = "https://nationaldataplatform.org/workspaces-api"
-REFRESH_EVERY_SECONDS = 1200
+mlflow_default_user_password = '${MLFLOW_DEFAULT_USER_PASSWORD}'
+aws_bucket_name = '${AWS_BUCKET_NAME}'
+CKAN_API_URL = "${CKAN_API_URL}"
+WORKSPACE_API_URL = "${WORKSPACE_API_URL}"
+REFRESH_EVERY_SECONDS = ${REFRESH_EVERY_SECONDS}
 
 os.environ['JUPYTERHUB_CRYPT_KEY'] = token_hex(32)
 

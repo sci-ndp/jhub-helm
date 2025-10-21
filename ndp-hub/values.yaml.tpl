@@ -1,33 +1,31 @@
-
 jupyterhub:
   hub:
     image:
-      name: yutianqin/ndp-k8s-hub
-      tag: "v1"
+      name: ${HUB_IMAGE_NAME}
+      tag: "${HUB_IMAGE_TAG}"
     extraEnv:
-      JUPYTERHUB_METRICS_API_KEY: a81e4f556c8f414df20e6294543451fc
-    existingSecret: jupyterhub-secret # Passing keycloak client_id and client_secret into hub server
+      JUPYTERHUB_METRICS_API_KEY: "${JUPYTERHUB_METRICS_API_KEY}"
+    existingSecret: "${HUB_EXISTING_SECRET}"
     config:
       GenericOAuthenticator:
-        oauth_callback_url: https://ndp-dev-202.chpc.utah.edu/jupyter/hub/oauth_callback # change me
-        authorize_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/auth
-        token_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/token
-        userdata_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/userinfo
-        # logout_redirect_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/logout?redirect_uri=https://ndp-dev-202.chpc.utah.edu
-        logout_redirect_url: https://idp.nationaldataplatform.org/realms/NDP/protocol/openid-connect/logout?post_logout_redirect_uri=https://ndp-dev-202.chpc.utah.edu/jupyter&client_id=ndp_endpoint_jhub # change me
+        oauth_callback_url: "${OAUTH_CALLBACK_URL}"
+        authorize_url: "${KEYCLOAK_AUTHORIZE_URL}"
+        token_url: "${KEYCLOAK_TOKEN_URL}"
+        userdata_url: "${KEYCLOAK_USERDATA_URL}"
+        logout_redirect_url: "${KEYCLOAK_LOGOUT_REDIRECT_URL}"
         username_claim: preferred_username
         userdata_params:
           state: state
         allow_all: False
-        allowed_groups: ["earthscope_user"] # change me
+        allowed_groups: ${OAUTH_ALLOWED_GROUPS_YAML}
         auto_login: True
         enable_auth_state: True
-        admin_users: ["yutian.qin@utah.edu", "saleem.alharir@utah.edu"]
+        admin_users: ${OAUTH_ADMIN_USERS_YAML}
         scope:
           - openid
       JupyterHub:
         authenticator_class: generic-oauth
-    baseUrl: /jupyter
+    baseUrl: "${HUB_BASE_URL}"
     service:
       type: ClusterIP
       annotations: {}
@@ -42,7 +40,7 @@ jupyterhub:
         accessModes:
           - ReadWriteOnce
         storage: 10Gi
-        storageClassName: microk8s-hostpath # change me
+        storageClassName: "${HUB_DB_STORAGE_CLASS}"
     resources:
       limits:
         cpu: "2"
@@ -56,10 +54,10 @@ jupyterhub:
     extraConfig:
 
       default.py: |
-# spawner.py code here
+${SPAWNER_PY_EMBEDDED}
 
   proxy:
-    secretToken: 132d98739b00ac82c57e9a974145e016b3abb3a4827c795d068b1a4037f46204
+    secretToken: "${JUPYTERHUB_PROXY_SECRET_TOKEN}"
     service:
       type: ClusterIP
     chp:
@@ -85,16 +83,16 @@ jupyterhub:
     initContainers:
     - name: volume-permissions
       image: busybox
-      command: ["sh", "-c", "chmod 777 -R /home/jovyan/work/_User-Persistent-Storage"]
+      command: ["sh", "-c", "chmod 777 -R /home/jovyan/work/${USER_PERSISTENT_STORAGE_FOLDER}"]
       volumeMounts:
-        - mountPath: /home/jovyan/work/_User-Persistent-Storage
+        - mountPath: /home/jovyan/work/${USER_PERSISTENT_STORAGE_FOLDER}
           name: volume-{username}
     storage:
       extraLabels: {}
       capacity: 1Gi
-      homeMountPath: /home/jovyan/work/_User-Persistent-Storage
+      homeMountPath: /home/jovyan/work/${USER_PERSISTENT_STORAGE_FOLDER}
       dynamic:
-        storageClass: microk8s-hostpath # change me
+        storageClass: "${SINGLEUSER_STORAGE_CLASS}"
         pvcNameTemplate: claim-{username}
         volumeNameTemplate: volume-{username}
         storageAccessModes: [ReadWriteOnce]
@@ -126,21 +124,19 @@ jupyterhub:
 
   ingress:
     enabled: true
-    ingressClassName: public # change me
+    ingressClassName: "${INGRESS_CLASS_NAME}"
     hosts:
-      - ndp-dev-202.chpc.utah.edu
-    # default path: host/{jupyterhub.hub.baseUrl}/{pathSuffix}
-    pathSuffix: ""
-    # additional path to route to hub:
+${INGRESS_HOSTS_YAML}
+    pathSuffix: "${INGRESS_PATH_SUFFIX}"
     extraPaths:
-      - path: /jupyter
+      - path: "${INGRESS_EXTRA_PATH}"
         pathType: Prefix
         backend:
           service:
             name: proxy-public
             port:
               name: http
-    tls: []
+    tls: ${INGRESS_TLS_YAML}
 
   cull:
     enabled: true

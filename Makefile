@@ -12,16 +12,22 @@
 
 
 # Configuration
-CONFIG_FILE ?= config.mk
--include $(CONFIG_FILE)
+ENV_FILE ?= .env
+export ENV_FILE
+ifneq ("$(wildcard $(ENV_FILE))","")
+include $(ENV_FILE)
+endif
+
+.EXPORT_ALL_VARIABLES:
 
 # Variables
 DEFAULT_KUBE_CONTEXT := $(shell kubectl config current-context 2>/dev/null)
 KUBE_CONTEXT ?= $(if $(DEFAULT_KUBE_CONTEXT),$(DEFAULT_KUBE_CONTEXT),microk8s)
 KUBECTL := kubectl $(if $(KUBE_CONTEXT),--context $(KUBE_CONTEXT))
+NAMESPACE ?= ndp-jhub
+HUB_EXISTING_SECRET ?= jupyterhub-secret
 HELM_RELEASE ?= ndp-jhub # Name of the Helm release
-NAMESPACE := ndp-jhub
-VALUES_FILE := config.yaml
+VALUES_FILE ?= config.yaml
 
 
 .PHONY: update create-ns create-jhub-secret delete-jhub-secret generate clean deploy uninstall status get-ingress
@@ -38,16 +44,16 @@ create-ns:
 # Create a kubernetes secret for keycloak client_id and client_secret
 create-jhub-secret: create-ns
 	@echo "Creating JupyterHub secret in namespace $(NAMESPACE)..."
-	$(KUBECTL) create secret generic jupyterhub-secret \
+	$(KUBECTL) create secret generic $(HUB_EXISTING_SECRET) \
 		--from-file=values.yaml=ndp-hub/jupyterhub_secret.yaml \
 		--namespace $(NAMESPACE)
 
 # Delete the kubernetes secret for keycloak client_id and client_secret
 delete-jhub-secret:
 	@echo "Deleting JupyterHub secret in namespace $(NAMESPACE)..."
-	$(KUBECTL) delete secret jupyterhub-secret --namespace $(NAMESPACE) || true
+	$(KUBECTL) delete secret $(HUB_EXISTING_SECRET) --namespace $(NAMESPACE) || true
 
-# Generate the config.yaml file by embedding spawner.py into values.yaml
+# Render Helm values from templates using the .env manifest
 generate:
 	@echo "Generating $(VALUES_FILE)..."
 	cd ndp-hub && python generate_config.py
@@ -55,7 +61,7 @@ generate:
 # Clean up generated config.yaml files
 clean:
 	@echo "Cleaning up generated files..."
-	cd ndp-hub && rm -f $(VALUES_FILE)
+	cd ndp-hub && rm -f $(VALUES_FILE) values.yaml spawner.py
 
 # Deploy the Helm chart
 deploy: clean generate
@@ -84,4 +90,8 @@ status:
 # Get the Ingress IP for accessing JupyterHub
 get-ingress:
 	@echo "Fetching Ingress details for $(HELM_RELEASE) ..."
-	@$(KUBECTL) get ingress -n $(NAMESPACE) -o wide
+# 	@$(KUBECTL) get ingress -n $(NAMESPACE) -o wide
+	@echo "Ingress Host(s):"
+	@$(KUBECTL) get ingress -n $(NAMESPACE) -o jsonpath='{.items[*].spec.rules[*].host}' ; echo
+	@echo "Ingress Path(s):"
+	@$(KUBECTL) get ingress -n $(NAMESPACE) -o jsonpath='{.items[*].spec.rules[*].http.paths[*].path}' ; echo
