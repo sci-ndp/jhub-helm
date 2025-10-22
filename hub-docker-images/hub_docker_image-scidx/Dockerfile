@@ -11,7 +11,7 @@ COPY pics/scidx_logo.png /usr/local/share/jupyterhub/static/images/scidx_logo.pn
 
 RUN pip install kubernetes
 
-# In jupyterhub/helm/config.yaml:
+# In jupyterhub/helm/values.yaml:
 # jupyterhub:
 #  hub:
 #    image:

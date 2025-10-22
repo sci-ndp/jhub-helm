@@ -65,7 +65,7 @@ This command will create a Kubernetes secret containing your Keycloak client cre
    make update
    ```
 
-2. **Generate Configuration:** Render the Helm values from the templates and your `.env`, producing `ndp-hub/config.yaml` (and the rendered `ndp-hub/spawner.py` for reference).
+2. **Generate Configuration:** Render the Helm values from the templates and your `.env`, producing `ndp-hub/values.yaml` (and the rendered `ndp-hub/spawner.py` for reference).
 
    ```bash
    make generate
@@ -100,7 +100,7 @@ This command will create a Kubernetes secret containing your Keycloak client cre
    make uninstall
    ```
 
-4. **Clean Up Generated config.yaml File**
+4. **Clean Up Generated values.yaml File**
 
    ```bash
    make clean

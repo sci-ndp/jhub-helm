@@ -1,6 +1,5 @@
 jupyterhub_secret.yaml
 config.mk
 .env
-config.yaml
-values.yaml
-spawner.py
+ndp-hub/values.yaml
+ndp-hub/spawner.py

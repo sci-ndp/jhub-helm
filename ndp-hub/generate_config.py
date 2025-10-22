@@ -11,7 +11,6 @@ VALUES_TEMPLATE = BASE_DIR / "values.yaml.tpl"
 SPAWNER_TEMPLATE = BASE_DIR / "spawner.py.tpl"
 OUTPUTS = {
     "values": BASE_DIR / "values.yaml",
-    "config": BASE_DIR / "config.yaml",
     "spawner": BASE_DIR / "spawner.py",
 }
 
@@ -161,11 +160,10 @@ def main() -> None:
         **oauth_urls,
     }
     rendered_values = Template(VALUES_TEMPLATE.read_text()).substitute(values_context)
-    for key in ("values", "config"):
-        OUTPUTS[key].write_text(rendered_values)
+    OUTPUTS["values"].write_text(rendered_values)
 
     rel_env = env_path.relative_to(REPO_ROOT)
-    rel_outputs = ", ".join(str(OUTPUTS[name].relative_to(REPO_ROOT)) for name in ("values", "config", "spawner"))
+    rel_outputs = ", ".join(str(OUTPUTS[name].relative_to(REPO_ROOT)) for name in ("values", "spawner"))
     print(f"Wrote {rel_outputs} using {rel_env}")
 
 

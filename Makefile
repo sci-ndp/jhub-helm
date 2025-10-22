@@ -27,7 +27,7 @@ KUBECTL := kubectl $(if $(KUBE_CONTEXT),--context $(KUBE_CONTEXT))
 NAMESPACE ?= ndp-jhub
 HUB_EXISTING_SECRET ?= jupyterhub-secret
 HELM_RELEASE ?= ndp-jhub # Name of the Helm release
-VALUES_FILE ?= config.yaml
+VALUES_FILE ?= values.yaml
 
 
 .PHONY: update create-ns create-jhub-secret delete-jhub-secret generate clean deploy uninstall status get-ingress
@@ -58,10 +58,10 @@ generate:
 	@echo "Generating $(VALUES_FILE)..."
 	cd ndp-hub && python generate_config.py
 
-# Clean up generated config.yaml files
+# Clean up generated Helm inputs
 clean:
 	@echo "Cleaning up generated files..."
-	cd ndp-hub && rm -f $(VALUES_FILE) values.yaml spawner.py
+	cd ndp-hub && rm -f $(VALUES_FILE) spawner.py
 
 # Deploy the Helm chart
 deploy: clean generate
